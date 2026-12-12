@@ -147,14 +147,14 @@ h1,h2,h3,.heading{
 .gps-btn:hover{opacity:.92}
 
 .search-section{margin-bottom:20px}
-.search-wrap{position:relative;width:100%;max-width:540px;margin-bottom:12px}
+.search-wrap{position:relative;width:100%;max-width:none;margin-bottom:14px}
 .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 input[type=text],input[type=number],input[type=search],input[type=password],input[type=time],select,textarea{
   width:100%;padding:11px 14px;border-radius:13px;
   border:1.5px solid var(--line);background:var(--surface);
   transition:border-color .15s ease, box-shadow .15s ease;
 }
-input[type=search]{padding-left:40px;border-radius:14px;box-shadow:var(--shadow-sm)}
+input[type=search]{padding:14px 16px 14px 44px;font-size:15px;border-radius:16px;box-shadow:var(--shadow-sm)}
 input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft);outline:none}
 
 .chips{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
@@ -233,7 +233,40 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0
 .btn.sm{width:auto;padding:8px 14px;font-size:13px;border-radius:11px;box-shadow:none}
 .btn.alt{background:var(--olive-soft);color:var(--olive);box-shadow:none}
 .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);box-shadow:none}
-.btn.bad{background:var(--danger-soft);color:var(--danger);box-shadow:none}
+.btn.bad{background:var(--danger-soft);color:var(--danger);border:1.5px solid var(--danger);box-shadow:none}
+.btn.alt:hover:not(:disabled){background:var(--olive);color:var(--on-pri)}
+.btn.ghost:hover:not(:disabled){background:var(--surface-2);color:var(--ink)}
+.btn.bad:hover:not(:disabled),.btn.bad:focus-visible{background:var(--danger);color:var(--on-danger);border-color:var(--danger)}
+.btn.bad:active:not(:disabled){background:var(--danger);color:var(--on-danger)}
+:root{--on-danger:#fff}
+:root[data-theme="dark"]{--on-danger:#16110D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--on-danger:#16110D}}
+.filter-panel{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 32px;margin-top:20px;padding:12px 16px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.filter-title{flex:1 0 100%;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.filter-group{flex:0 0 auto}
+.filter-lbl{display:block;margin-bottom:6px}
+.filter-panel .pills{gap:6px}
+.filter-panel .pill{background:var(--surface-2);font-size:12.5px;padding:5px 11px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
+.pill:hover{border-color:var(--pri);background:var(--pri-soft)}
+.pill[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-soft);color:var(--ink);font-weight:700}
+.pill[aria-pressed="true"]::before{content:"\2713";color:var(--pri);font-weight:800}
+.pill.cat{font-size:14px;padding:9px 16px}
+.pill.cat[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.pill.cat[aria-pressed="true"]::before{content:none}
+.cat-lbl,.filter-lbl,.filter-title{font-size:12px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.cat-lbl{margin:16px 0 7px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2)}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--pri);color:var(--on-pri,#fff)}
+.seg button:hover:not([aria-pressed="true"]){background:var(--pri-soft)}
+.cat-lbl{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.guide{background:var(--pri-soft);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
+.guide-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 12px}
+.guide-step{background:var(--surface);border-radius:14px;padding:12px;font-size:13.5px}
+.guide-step b{display:block;margin-bottom:2px}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
 .store-header{
@@ -728,14 +761,27 @@ function listHTML(){
 }
 
 function filterBar(){
-  const b=(act,v,label,on)=>`<button class="chip" data-act="${act}" ${v?`data-v="${v}"`:""} aria-pressed="${on}">${label}</button>`;
-  return `<div class="chips" role="group" aria-label="Urutkan dan filter" style="margin-top:8px">
-    ${b("sort","jarak","📍 Terdekat",S.sortBy==="jarak")}
-    ${b("sort","rating","⭐ Rating tertinggi",S.sortBy==="rating")}
-    ${b("openonly","","● Sedang buka",S.openOnly)}
-    ${b("methodf","semua","Semua metode",S.methodF==="semua")}
-    ${b("methodf","antar","🛵 Diantar",S.methodF==="antar")}
-    ${b("methodf","ambil","🛍️ Ambil sendiri",S.methodF==="ambil")}
+  const grp=(lbl,act,items)=>`<div class="filter-group"><span class="filter-lbl">${lbl}</span><div class="pills" role="group" aria-label="${lbl}">${items.map(([v,l,on])=>`<button type="button" class="pill" data-act="${act}" data-v="${v}" aria-pressed="${on}">${l}</button>`).join("")}</div></div>`;
+  const dirty=S.sortBy!=="jarak"||S.openOnly||S.methodF!=="semua";
+  return `<div class="filter-panel" aria-label="Urutkan dan saring dapur">
+    <div class="filter-title">⚙️ Urutkan & saring dapur</div>
+    ${grp("Urutkan","sort",[["jarak","📍 Terdekat",S.sortBy==="jarak"],["rating","⭐ Rating tertinggi",S.sortBy==="rating"]])}
+    ${grp("Layanan","methodf",[["semua","Semua",S.methodF==="semua"],["antar","🛵 Diantar",S.methodF==="antar"],["ambil","🛍️ Ambil sendiri",S.methodF==="ambil"]])}
+    ${grp("Status","openonly",[["0","Semua",!S.openOnly],["1","🟢 Sedang buka",S.openOnly]])}
+  </div>${dirty?`<button type="button" class="lnk" data-act="resetfilter" style="font-size:13px;margin-top:10px">↺ Atur ulang filter</button>`:""}`;
+}
+
+function guideCard(){
+  if(ls.get("dk_guide_seen")) return `<div style="margin:-6px 0 14px"><button type="button" class="lnk" data-act="showguide" style="font-size:13px">❓ Lihat cara memesan</button></div>`;
+  return `<div class="guide" role="region" aria-label="Cara memesan">
+    <b style="font-size:16px">Baru pertama kali? Begini cara pesannya 👋</b>
+    <div class="guide-steps">
+      <div class="guide-step"><b>1. Pilih dapur</b>Cari dapur di bawah. Pastikan lokasimu benar di bagian GPS.</div>
+      <div class="guide-step"><b>2. Pilih menu</b>Buka dapur, tekan <i>+ Pilih</i> pada menu, lalu tekan tombol keranjang di bawah.</div>
+      <div class="guide-step"><b>3. Kirim pesanan</b>Pilih diantar atau ambil sendiri, pilih cara bayar, lalu kirim. Bayar langsung ke penjual.</div>
+      <div class="guide-step"><b>4. Pantau & ulas</b>Lihat status di menu <i>Pesanan</i>. Setelah selesai, kamu bisa memberi ulasan.</div>
+    </div>
+    <button type="button" class="btn sm" data-act="hideguide">Mengerti, tutup panduan</button>
   </div>`;
 }
 
@@ -761,13 +807,15 @@ function home(){
       <div class="store-grid">${favStores.map(storeCardHTML).join("")}</div>
     </div>
   ` : ""}
+  ${guideCard()}
   <div class="search-section">
     <div class="search-wrap">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="search" id="q" placeholder="Cari nama dapur atau menu favorit..." value="${esc(S.q)}">
     </div>
-    <div class="chips" role="group" aria-label="Kategori">
-      ${CATS.map(c=>`<button class="chip" data-act="cat" data-c="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join("")}
+    <div class="cat-lbl">Kategori</div>
+    <div class="pills" role="group" aria-label="Kategori">
+      ${CATS.map(c=>`<button class="pill cat" data-act="cat" data-c="${c}" aria-pressed="${S.cat===c}">${({"Semua":"🍽️","Makanan berat":"🍛","Camilan":"🍢","Minuman":"🥤","Kue":"🍰"})[c]||"🍴"} ${c}</button>`).join("")}
     </div>
     ${filterBar()}
   </div>
@@ -1490,7 +1538,10 @@ document.addEventListener("click",async e=>{
     }}),"Pesanan terkirim ke penjual",()=>{S.cart={sid:null,lines:[]};S.orderNote="";S.sheet=null;S.view=null;S.tab="orders"});
   }
   else if(a==="sort"){S.sortBy=t.dataset.v;draw()}
-  else if(a==="openonly"){S.openOnly=!S.openOnly;draw()}
+  else if(a==="openonly"){S.openOnly=t.dataset.v==="1";draw()}
+  else if(a==="resetfilter"){S.sortBy="jarak";S.openOnly=false;S.methodF="semua";draw()}
+  else if(a==="hideguide"){ls.set("dk_guide_seen","1");draw()}
+  else if(a==="showguide"){ls.del("dk_guide_seen");draw()}
   else if(a==="methodf"){S.methodF=t.dataset.v;draw()}
   else if(a==="odetail"){S.detailId=id;S.sheet="orderdetail";draw()}
   else if(a==="cancelord"){ if(!confirm("Batalkan pesanan ini? Tindakan ini tidak bisa diurungkan."))return; await act(()=>api("/orders/"+id+"/cancel",{method:"POST"}),"Pesanan dibatalkan"); }

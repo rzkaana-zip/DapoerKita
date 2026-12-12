@@ -1,5 +1,5 @@
 // Mengisi database DapoerKita v2 dengan akun demo (demo@dapoerkita.id / admin123)
-// + 8 toko rumahan di area Cibatu, Cikarang Selatan, Kab. Bekasi yang memakai koleksi foto lokal di public/img/.
+// + 11 toko rumahan di area Cibatu, Cikarang Selatan, Kab. Bekasi yang memakai koleksi foto lokal di public/img/.
 // Jalankan: node seed.js [lat] [lng]
 require("dotenv").config();
 const mysql = require("mysql2/promise"), bcrypt = require("bcryptjs");
@@ -25,6 +25,19 @@ const OPT_CEMILAN = [
 const OPT_KUE = [
   { label: "Tingkat Manis", type: "radio", required: true, choices: [{ name: "Normal Sweet", price: 0 }, { name: "Less Sugar (Tidak Terlalu Manis)", price: 0 }] },
   { label: "Tambahan", type: "check", required: false, choices: [{ name: "Kartu Ucapan", price: 2000 }, { name: "Ekstra Saus Cokelat", price: 4000 }] }
+];
+
+const OPT_PADANG = [
+  { label: "Pilihan Sambal", type: "radio", required: true, choices: [{ name: "Sambal Merah (Pedas)", price: 0 }, { name: "Sambal Hijau", price: 0 }, { name: "Tanpa Sambal", price: 0 }] },
+  { label: "Tambahan Lauk", type: "check", required: false, choices: [{ name: "Telur Balado", price: 5000 }, { name: "Daun Singkong", price: 4000 }, { name: "Ekstra Nasi Putih", price: 5000 }] }
+];
+const OPT_SOTO = [
+  { label: "Pelengkap", type: "radio", required: true, choices: [{ name: "Pakai Nasi", price: 0 }, { name: "Pakai Lontong", price: 1000 }, { name: "Tanpa Nasi", price: 0 }] },
+  { label: "Tambahan", type: "check", required: false, choices: [{ name: "Telur Rebus", price: 4000 }, { name: "Kerupuk", price: 2000 }, { name: "Sambal Extra", price: 1000 }] }
+];
+const OPT_BUMBU = [
+  { label: "Tingkat Pedas Bumbu", type: "radio", required: true, choices: [{ name: "Tidak Pedas", price: 0 }, { name: "Pedas Sedang", price: 0 }, { name: "Pedas Banget", price: 0 }] },
+  { label: "Tambahan", type: "check", required: false, choices: [{ name: "Ekstra Bumbu / Cuko", price: 2000 }, { name: "Ekstra Kerupuk", price: 3000 }] }
 ];
 
 const storesData = [
@@ -67,7 +80,9 @@ const storesData = [
       { name: "Paket Ayam Pedas Sambal Bawang", price: 19000, desc: "Ayam goreng bumbu pedas meresap + sambal bawang segar & lalapan", img: "ayampedas", opts: OPT_AYAM, ok: true },
       { name: "Sate Ayam Bumbu Kacang (10 Tusuk)", price: 25000, desc: "Daging ayam bakar empuk dengan bumbu kacang kental & lontong", img: "sate", opts: OPT_AYAM, ok: true },
       { name: "Shawarma Ayam Panggang", price: 22000, desc: "Daging ayam rempah panggang dengan saus bawang putih spesial", img: "shawarma", opts: OPT_CEMILAN, ok: true },
-      { name: "Es Mocha Kopi Susu", price: 16000, desc: "Kopi susu cokelat segar", img: "mochacoffee", opts: OPT_MINUMAN, ok: true }
+      { name: "Es Mocha Kopi Susu", price: 16000, desc: "Kopi susu cokelat segar", img: "mochacoffee", opts: OPT_MINUMAN, ok: true },
+      { name: "Ayam Geprek Sambal Bawang", price: 18000, desc: "Ayam crispy digeprek dengan sambal bawang ulek, nasi putih hangat & lalapan", img: "ayamgeprek", opts: OPT_AYAM, ok: true },
+      { name: "Ayam Bakar Utuh Bumbu Rempah", price: 85000, desc: "Satu ekor ayam bakar bumbu rempah untuk berbagi, lengkap dengan sambal & lalapan", img: "ayambakarutuh", opts: OPT_AYAM, ok: true }
     ]
   },
   {
@@ -81,7 +96,8 @@ const storesData = [
       { name: "Dimsum Ayam Udang Kukus (Isi 4)", price: 18000, desc: "Full daging ayam & udang segar, disajikan hangat dengan saus", img: "dimsum", opts: OPT_CEMILAN, ok: true },
       { name: "Risol Mayo Smoked Beef (Isi 3)", price: 14000, desc: "Kulit renyah isi daging asap, telur rebus, dan mayones lumer", img: "risol", opts: OPT_CEMILAN, ok: true },
       { name: "Samosa Daging Kari (Isi 3)", price: 15000, desc: "Kulit renyah dengan isian daging & kentang berbumbu kari", img: "samosa", opts: OPT_CEMILAN, ok: true },
-      { name: "Corndog Mozzarella Krispi", price: 16000, desc: "Keju mozzarella tarik berbalut tepung roti renyah", img: "corndog", opts: OPT_CEMILAN, ok: true }
+      { name: "Corndog Mozzarella Krispi", price: 16000, desc: "Keju mozzarella tarik berbalut tepung roti renyah", img: "corndog", opts: OPT_CEMILAN, ok: true },
+      { name: "Dimsum Mentai Keju Panggang (Isi 3)", price: 22000, desc: "Dimsum ayam dengan saus mentai dan keju lumer, dipanggang sebentar", img: "dimsummentai", opts: OPT_CEMILAN, ok: true }
     ]
   },
   {
@@ -139,6 +155,49 @@ const storesData = [
       { name: "Crispy Beef Tacos (Isi 2)", price: 22000, desc: "Kulit tortilla renyah isi daging cincang berbumbu, selada & saus salsa", img: "tacos", opts: OPT_CEMILAN, ok: true },
       { name: "Pizza Rumahan Meat Lovers", price: 32000, desc: "Roti empuk homemade dengan mozzarella melimpah, sosis & daging asap", img: "pizza", opts: OPT_CEMILAN, ok: true },
       { name: "Shawarma Daging Panggang", price: 23000, desc: "Tortilla panggang isi daging rempah & sayuran segar", img: "shawarma", opts: OPT_CEMILAN, ok: true }
+    ]
+  },
+  {
+    name: "Warung Padang Uni Rina",
+    cat: "Makanan berat",
+    desc: "Masakan Padang rumahan: rendang empuk, sambal merah, dan lauk pauk dimasak setiap pagi.",
+    addr: "Jl. Raya Cibatu - Cikarang Selatan No. 31, Cibatu, Cikarang Selatan, Kab. Bekasi",
+    img: "nasipadang",
+    dx: 0.9, dy: -1.2, radius: 4, fee: 5000, del: true, pick: true, wa: "081234560009",
+    menu: [
+      { name: "Nasi Padang Komplit", price: 28000, desc: "Nasi putih, rendang, telur balado, sayur singkong, dan sambal merah", img: "nasipadang", opts: OPT_PADANG, ok: true },
+      { name: "Nasi Rames Lauk Pilihan", price: 22000, desc: "Nasi dengan ayam, perkedel, sayur, dan sambal untuk makan siang hemat", img: "nasirames", opts: OPT_PADANG, ok: true },
+      { name: "Rendang Daging Sapi", price: 30000, desc: "Daging sapi dimasak pelan dengan santan dan rempah sampai bumbu meresap", img: "rendang", opts: OPT_PADANG, ok: true },
+      { name: "Perkedel Kentang (Isi 4)", price: 12000, desc: "Perkedel kentang gurih dengan irisan daun bawang, digoreng hangat", img: "perkedel", opts: OPT_PADANG, ok: true }
+    ]
+  },
+  {
+    name: "Soto & Bubur Bu Tini",
+    cat: "Makanan berat",
+    desc: "Soto ayam kuah kuning, bubur ayam, dan kwetiau goreng untuk sarapan sampai makan malam.",
+    addr: "Jl. Pahlawan No. 12, Cibatu, Cikarang Selatan, Kab. Bekasi",
+    img: "soto",
+    dx: -1.2, dy: -1.3, radius: 3, fee: 4000, del: true, pick: true, wa: "081234560010",
+    menu: [
+      { name: "Soto Ayam Kuah Kuning", price: 18000, desc: "Suwiran ayam kampung, telur rebus, soun, dan kuah kuning rempah", img: "soto", opts: OPT_SOTO, ok: true },
+      { name: "Bubur Ayam Komplit", price: 15000, desc: "Bubur lembut dengan suwiran ayam, telur, kerupuk, dan bawang goreng", img: "buburayam", opts: OPT_SOTO, ok: true },
+      { name: "Kwetiau Goreng Seafood", price: 24000, desc: "Kwetiau wajan panas dengan udang, sawi, dan bumbu pedas gurih", img: "kwetiau", opts: OPT_PEDAS, ok: true },
+      { name: "Bubur Sumsum Gula Merah", price: 10000, desc: "Bubur tepung beras lembut dengan siraman kuah gula merah", img: "bubursumsum", opts: OPT_KUE, ok: true }
+    ]
+  },
+  {
+    name: "Jajan Pasar & Rujak Mbah Yati",
+    cat: "Camilan",
+    desc: "Jajanan tradisional: klepon, pempek, ketoprak, rujak, dan es pisang ijo buatan sendiri.",
+    addr: "Jl. Setu Cibatu No. 5, Cibatu, Cikarang Selatan, Kab. Bekasi",
+    img: "klepon",
+    dx: 1.4, dy: 0.2, radius: 3, fee: 4000, del: true, pick: true, wa: "081234560011",
+    menu: [
+      { name: "Klepon Gula Merah (Isi 8)", price: 12000, desc: "Bola ketan pandan isi gula merah, digulung kelapa parut segar", img: "klepon", opts: OPT_KUE, ok: true },
+      { name: "Pempek Kapal Selam + Cuko", price: 20000, desc: "Pempek ikan isi telur dengan kuah cuko asam manis pedas", img: "pempek", opts: OPT_BUMBU, ok: true },
+      { name: "Ketoprak Betawi", price: 17000, desc: "Lontong, tahu, bihun, tauge, dan bumbu kacang dengan kerupuk", img: "ketoprak", opts: OPT_BUMBU, ok: true },
+      { name: "Rujak Buah Bumbu Kacang", price: 15000, desc: "Potongan buah segar dengan bumbu kacang gula merah yang pedas manis", img: "rujak", opts: OPT_BUMBU, ok: true },
+      { name: "Es Pisang Ijo", price: 14000, desc: "Pisang berbalut adonan hijau, sirup merah, dan es serut", img: "espisangijo", opts: OPT_MINUMAN, ok: true }
     ]
   }
 ];
@@ -459,7 +518,7 @@ async function ensureColumn(db, table, col, def) {
     );
   }
 
-  console.log("Selesai! 8 toko area Cibatu, Cikarang Selatan, Kab. Bekasi + ulasan awal berhasil diisi.");
+  console.log("Selesai! 11 toko area Cibatu, Cikarang Selatan, Kab. Bekasi + ulasan awal berhasil diisi.");
   console.log("Login Demo: demo@dapoerkita.id / admin123");
   await db.end();
 })();
