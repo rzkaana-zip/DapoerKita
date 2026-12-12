@@ -244,10 +244,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0
 .filter-panel{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 32px;margin-top:20px;padding:12px 16px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
 .filter-title{flex:1 0 100%;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .filter-group{flex:0 0 auto}
+.cat-lbl,.filter-lbl,.filter-title{font-size:12px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.cat-lbl{margin:16px 0 7px}
 .filter-lbl{display:block;margin-bottom:6px}
-.filter-panel .pills{gap:6px}
-.filter-panel .pill{background:var(--surface-2);font-size:12.5px;padding:5px 11px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
+.filter-panel .pills{gap:6px}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
 .pill:hover{border-color:var(--pri);background:var(--pri-soft)}
 .pill[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-soft);color:var(--ink);font-weight:700}
@@ -255,14 +256,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0
 .pill.cat{font-size:14px;padding:9px 16px}
 .pill.cat[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .pill.cat[aria-pressed="true"]::before{content:none}
-.cat-lbl,.filter-lbl,.filter-title{font-size:12px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
-.cat-lbl{margin:16px 0 7px}
-.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface-2)}
-.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:7px 12px;cursor:pointer}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed="true"]{background:var(--pri);color:var(--on-pri,#fff)}
-.seg button:hover:not([aria-pressed="true"]){background:var(--pri-soft)}
-.cat-lbl{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.filter-panel .pill{background:var(--surface-2);font-size:12.5px;padding:5px 11px}
+.filter-panel .pill:hover{background:var(--pri-soft)}
+.filter-panel .pill[aria-pressed="true"]{background:var(--pri-soft)}
+/* notifikasi */
+.icon-btn{position:relative}
+.bell-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:var(--on-danger);font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
+.notif-item{display:flex;gap:10px;align-items:flex-start;width:100%;padding:11px 8px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.notif-item:hover{background:var(--surface-2)}
+.notif-item.unread{background:var(--pri-soft)}
+.notif-dot{width:9px;height:9px;border-radius:50%;background:var(--pri);margin-top:6px;flex:none}
 .guide{background:var(--pri-soft);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
 .guide-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 12px}
 .guide-step{background:var(--surface);border-radius:14px;padding:12px;font-size:13.5px}
@@ -548,6 +551,7 @@ const S = {
   editingReplyId:null,
   hoursDraft:{ open:"", close:"" },
   sortBy:"jarak",openOnly:false,methodF:"semua",detailId:null,rpt:null,rptPeriod:"all",rptDetail:null,
+  notifs:[],notifUnread:0,notifSynced:false,
   hasInteracted:false,
   knownPendingIds:new Set(),
   ordersSyncedOnce:false
@@ -722,6 +726,7 @@ function navbar(){
         ${tabs.map(t=>`<button data-act="tab" data-t="${t[0]}" ${!S.view&&S.tab===t[0]||S.view&&t[0]==="home"?'aria-current="page"':""}>${t[1]} ${t[2]}${t[3]?`<span class="nav-badge">${t[3]}</span>`:""}</button>`).join("")}
       </div>
       <div class="nav-actions">
+        <button class="icon-btn" data-act="bell" aria-label="Notifikasi${S.notifUnread?`, ${S.notifUnread} belum dibaca`:""}">🔔${S.notifUnread?`<span class="bell-badge">${S.notifUnread>9?"9+":S.notifUnread}</span>`:""}</button>
         <button class="icon-btn" data-act="theme" aria-label="Ganti tema">🌗 Tema</button>
       </div>
     </div>
@@ -1357,9 +1362,23 @@ function rptDetailModal(){
   return `<div class="sheet" data-act="close"><div class="panel" role="dialog" aria-modal="true" aria-label="${title}"><h2 style="font-size:19px;margin-bottom:8px">${title}</h2>${body}<div style="height:10px"></div><button type="button" class="btn ghost" data-act="close">Tutup</button></div></div>`;
 }
 
+function notifModal(){
+  const l=S.notifs||[];
+  return `<div class="sheet" data-act="close"><div class="panel" role="dialog" aria-modal="true" aria-label="Notifikasi">
+    <div class="row"><h2 style="margin:0;font-size:19px">🔔 Notifikasi</h2>${S.notifUnread?`<button type="button" class="btn sm alt" data-act="readall">Tandai semua dibaca</button>`:""}</div>
+    <div style="margin-top:8px">${l.length?l.map(n=>`<button type="button" class="notif-item ${n.isRead?"":"unread"}" data-act="readnotif" data-id="${n.id}" data-oid="${n.orderId||""}">
+      ${n.isRead?`<span style="width:9px;flex:none"></span>`:`<span class="notif-dot"></span>`}
+      <span style="flex:1;min-width:0"><b style="font-size:13.5px">${esc(n.title)}</b><span class="meta" style="display:block;margin:2px 0 0">${esc(n.message)}</span><span class="meta" style="display:block;margin:2px 0 0;font-size:11.5px">${fmtDT(n.createdAt)}</span></span>
+    </button>`).join(""):`<div class="empty"><b>Belum ada notifikasi</b>Kabar tentang pesananmu akan muncul di sini.</div>`}</div>
+    <div style="height:10px"></div>
+    <button type="button" class="btn ghost" data-act="close">Tutup</button>
+  </div></div>`;
+}
+
 function sheet(){
   if(S.sheet === "customize") return customizeModal();
   if(S.sheet === "review") return reviewModal();
+  if(S.sheet === "notif") return notifModal();
   if(S.sheet === "orderdetail") return orderDetailModal();
   if(S.sheet === "rptdetail") return rptDetailModal();
   const s=find(S.cart.sid)||S.my, L=S.cart.lines, delOK=canDel(s);
@@ -1536,6 +1555,17 @@ document.addEventListener("click",async e=>{
       lat:S.origin.lat,
       lng:S.origin.lng
     }}),"Pesanan terkirim ke penjual",()=>{S.cart={sid:null,lines:[]};S.orderNote="";S.sheet=null;S.view=null;S.tab="orders"});
+  }
+  else if(a==="bell"){S.sheet="notif";draw()}
+  else if(a==="readall"){
+    try{await api("/notifications/read",{method:"POST",body:{}})}catch(e){toast(e.message);return}
+    S.notifs.forEach(n=>n.isRead=true);S.notifUnread=0;draw();
+  }
+  else if(a==="readnotif"){
+    const oid=+t.dataset.oid, n=S.notifs.find(x=>x.id===id);
+    if(n&&!n.isRead){ try{await api("/notifications/read",{method:"POST",body:{id}})}catch(e){} n.isRead=true;S.notifUnread=Math.max(0,S.notifUnread-1); }
+    if(oid&&S.orders.find(o=>o.id===oid)){S.detailId=oid;S.sheet="orderdetail"}
+    draw();
   }
   else if(a==="sort"){S.sortBy=t.dataset.v;draw()}
   else if(a==="openonly"){S.openOnly=t.dataset.v==="1";draw()}
@@ -1750,16 +1780,26 @@ async function refresh(){
   stores.length=0;st.forEach(s=>{s.e="🍽️";addDist(s);stores.push(s)});
   S.my=stores.find(s=>s.mine)||null;S.orders=od;
   syncOrderAlerts(od);
+  try{ const nf=await api("/notifications"); S.notifs=nf.items; S.notifUnread=nf.unreadCount; S.notifSynced=true; }catch(e){}
   if(S.my){ try{ S.rpt=await api("/my/analytics?period="+S.rptPeriod); }catch(e){ S.rpt=null; } } else S.rpt=null;
   draw();
 }
 async function act(fn,msg,after){try{await fn();if(after)after();await refresh();if(msg)toast(msg)}catch(e){if(e.status===401)return logout();toast(e.message)}}
-function logout(){TOKEN="";ls.del("dk_token");ls.del("rk_token");S.user=null;S.orders=[];S.my=null;stores.length=0;S.cart={sid:null,lines:[]};S.view=null;S.sheet=null;S.reviewOrder=null;S.knownPendingIds=new Set();S.ordersSyncedOnce=false;S.err="";draw()}
+function logout(){S.notifs=[];S.notifUnread=0;S.notifSynced=false;TOKEN="";ls.del("dk_token");ls.del("rk_token");S.user=null;S.orders=[];S.my=null;stores.length=0;S.cart={sid:null,lines:[]};S.view=null;S.sheet=null;S.reviewOrder=null;S.knownPendingIds=new Set();S.ordersSyncedOnce=false;S.err="";draw()}
 async function startSession(d){TOKEN=d.token;ls.set("dk_token",TOKEN);S.user=d.user;if(d.user.address&&!savedAddr){S.addr=d.user.address}S.err="";S.tab="home";S.view=null;S.knownPendingIds=new Set();S.ordersSyncedOnce=false;await refresh();maybePromptPendingReview()}
 function draw(){if(!S.user){authDraw();return}drawApp()}
 setInterval(async()=>{
   if(!S.user||document.hidden)return;
   try{
+    try{
+      const nf=await api("/notifications");
+      if(nf.unreadCount!==S.notifUnread||nf.items.length!==S.notifs.length){
+        const isNew=S.notifSynced&&nf.unreadCount>S.notifUnread;
+        S.notifs=nf.items;S.notifUnread=nf.unreadCount;S.notifSynced=true;
+        if(isNew&&nf.items[0]&&!nf.items[0].isRead&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) toast("🔔 "+nf.items[0].title);
+        if((!S.sheet||S.sheet==="notif")&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) draw();
+      }
+    }catch(e){}
     const od=await api("/orders");
     const newPending = syncOrderAlerts(od);
     if(newPending){
